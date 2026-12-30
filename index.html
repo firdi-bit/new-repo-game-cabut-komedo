@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Cabut Komedo By Pirdi</title>
+  <link rel="stylesheet" href="style.css?v=5" />
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-dot"></div>
+        <div>
+          <h1>Yash Studio</h1>
+          <p class="subtitle">Simulasi Perawatan Pori By Pirdi
+        </div>
+      </div>
+
+      <div class="top-controls">
+        <div class="tone-group" aria-label="Pilih warna kulit">
+          <span class="control-label">Kulit:</span>
+          <button class="tone-btn active" data-tone="0" title="Cerah" style="--tone: rgb(239, 206, 184);"></button>
+          <button class="tone-btn" data-tone="1" title="Kuning Langsat" style="--tone: rgb(224, 183, 146);"></button>
+          <button class="tone-btn" data-tone="2" title="Sawo Matang" style="--tone: rgb(186, 136, 99);"></button>
+          <button class="tone-btn" data-tone="3" title="Gelap Hangat" style="--tone: rgb(132, 89, 64);"></button>
+        </div>
+
+        <div class="area-group" aria-label="Pilih area wajah">
+          <span class="control-label">Area:</span>
+          <button class="area-btn active" data-area="nose">Hidung</button>
+          <button class="area-btn" data-area="forehead">Dahi</button>
+          <button class="area-btn" data-area="chin">Dagu</button>
+          <button class="area-btn" data-area="cheek">Pipi</button>
+        </div>
+
+        <button id="loupeBtn" class="icon-btn" title="Kaca pembesar aktif/nonaktif" aria-label="Kaca pembesar" aria-pressed="false">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="7"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+        </button>
+
+        <button id="soundBtn" class="icon-btn" title="Suara aktif/nonaktif" aria-label="Suara">
+          <svg id="soundOnIcon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+          </svg>
+          <svg id="soundOffIcon" class="hidden" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <line x1="23" y1="9" x2="17" y2="15"></line>
+            <line x1="17" y1="9" x2="23" y2="15"></line>
+          </svg>
+        </button>
+
+        <button id="finishBtn" class="action-btn subtle hidden">Selesaikan</button>
+        <button id="resetBtn" class="action-btn">Wajah Baru</button>
+      </div>
+    </header>
+
+    <main class="workspace">
+      <aside class="hud-panel">
+        <div class="card stats-card">
+          <div class="score-row">
+            <div>
+              <span class="mini-label">Skor</span>
+              <div id="scoreVal" class="score-num">0</div>
+            </div>
+            <div class="right-align">
+              <span class="mini-label">Waktu</span>
+              <div id="timerVal" class="timer-num">00:00</div>
+            </div>
+          </div>
+
+          <div class="meter">
+            <div class="meter-head">
+              <span>Komedo Terangkat</span>
+              <strong id="extractedText">0 / 0</strong>
+            </div>
+            <div class="bar"><div id="extractedBar" class="fill teal"></div></div>
+          </div>
+
+          <div class="meter">
+            <div class="meter-head">
+              <span>Pori Ditenangkan</span>
+              <strong id="soothedText">0 / 0</strong>
+            </div>
+            <div class="bar"><div id="soothedBar" class="fill sky"></div></div>
+          </div>
+
+          <div class="meter">
+            <div class="meter-head">
+              <span>Kenyamanan Kulit</span>
+              <strong id="calmText">95%</strong>
+            </div>
+            <div class="bar"><div id="calmBar" class="fill mint"></div></div>
+          </div>
+        </div>
+
+        <div class="card tool-info-card">
+          <span class="mini-label">Alat Aktif</span>
+          <h2 id="toolName">Uap Wajah</h2>
+          <p id="toolDesc">Arahkan dan tahan di area pori untuk melembutkan komedo yang masih dalam.</p>
+          <div class="chip-row">
+            <span class="chip" id="toolTarget">Cocok: Semua / Pori Dalam</span>
+            <span class="chip key-hint" id="toolKey">Tombol: 1</span>
+          </div>
+        </div>
+
+        <div class="card legend-card">
+          <span class="mini-label">Jenis Komedo</span>
+          <ul class="legend-list">
+            <li><span class="dot dot-surface"></span> Permukaan: Vakum / Spatula</li>
+            <li><span class="dot dot-protruding"></span> Menonjol: Pinset Miring</li>
+            <li><span class="dot dot-deep"></span> Dalam: Uap Dulu &rarr; Loop</li>
+            <li><span class="dot dot-cluster"></span> Klaster: Plester Pori</li>
+          </ul>
+        </div>
+      </aside>
+
+      <section class="stage-wrap">
+        <div class="canvas-shell">
+          <canvas id="gameCanvas" width="720" height="540"></canvas>
+          <div id="hintBanner" class="hint-banner hidden"></div>
+          <div id="stripStatus" class="strip-status hidden"></div>
+
+          <div id="winOverlay" class="win-overlay hidden" role="dialog" aria-modal="true">
+            <div class="win-card">
+              <div class="stars" id="winStars">★★★</div>
+              <h2>Perawatan Selesai!</h2>
+              <p class="win-sub">Permainan santai ini hanya simulasi visual — perawatan kulit asli sebaiknya dilakukan secara lembut.</p>
+              <div class="win-grid">
+                <div><span>Terangkat</span><strong id="winExtracted">0</strong></div>
+                <div><span>Ditenangkan</span><strong id="winSoothed">0</strong></div>
+                <div><span>Skor Akhir</span><strong id="winScore">0</strong></div>
+                <div><span>Waktu</span><strong id="winTime">00:00</strong></div>
+              </div>
+              <div class="win-actions">
+                <button id="playAgainBtn" class="action-btn">Main Lagi</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <nav class="toolbar" id="toolbar" aria-label="Daftar alat pencabut komedo">
+      <button class="tool-btn active" data-tool="steam">
+        <span class="hotkey">1</span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M8 15c-1.5-2 1.5-3.5 0-5.5"></path>
+          <path d="M12 14c-1.5-2 1.5-3.5 0-6"></path>
+          <path d="M16 15c-1.5-2 1.5-3.5 0-5.5"></path>
+          <path d="M6 19h12l-1.5-2.5h-9z"></path>
+        </svg>
+        <span>Uap Wajah</span>
+      </button>
+
+      <button class="tool-btn" data-tool="tweezers">
+        <span class="hotkey">2</span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M19 4L8.5 14.5 5 19"></path>
+          <path d="M20 6L10 15.5 6.5 19.5"></path>
+        </svg>
+        <span>Pinset</span>
+      </button>
+
+      <button class="tool-btn" data-tool="loop">
+        <span class="hotkey">3</span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="17" cy="7" r="3.5"></circle>
+          <line x1="14.5" y1="9.5" x2="4.5" y2="19.5"></line>
+        </svg>
+        <span>Loop</span>
+      </button>
+
+      <button class="tool-btn" data-tool="strip">
+        <span class="hotkey">4</span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 14c3-5 15-5 18 0l-2 3c-4-2.5-10-2.5-14 0z"></path>
+          <circle cx="9.5" cy="13.2" r="0.7" fill="currentColor"></circle>
+          <circle cx="12" cy="12.7" r="0.7" fill="currentColor"></circle>
+          <circle cx="14.5" cy="13.2" r="0.7" fill="currentColor"></circle>
+        </svg>
+        <span>Plester Pori</span>
+      </button>
+
+      <button class="tool-btn" data-tool="vacuum">
+        <span class="hotkey">5</span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="8.5" y="7" width="7" height="12" rx="3"></rect>
+          <path d="M10 7l1-3h2l1 3"></path>
+          <path d="M9.5 11h5"></path>
+        </svg>
+        <span>Vakum Pori</span>
+      </button>
+
+      <button class="tool-btn" data-tool="spatula">
+        <span class="hotkey">6</span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M5 19l8-8"></path>
+          <path d="M11.5 9.5l5.5-5.5 3 3-5.5 5.5z"></path>
+          <path d="M16 4l4 4"></path>
+        </svg>
+        <span>Spatula</span>
+      </button>
+
+      <button class="tool-btn" data-tool="serum">
+        <span class="hotkey">7</span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 3s6 6.7 6 11a6 6 0 1 1-12 0c0-4.3 6-11 6-11z"></path>
+          <path d="M9.5 15a2.5 2.5 0 0 0 2.5 2.2"></path>
+        </svg>
+        <span>Serum</span>
+      </button>
+    </nav>
+  </div>
+
+  <script src="script.js?v=5" defer></script>
+</body>
+</html>
